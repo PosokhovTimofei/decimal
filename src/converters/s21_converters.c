@@ -8,6 +8,20 @@ int get_true_pow(int *i, int *pow_sign, int *float_pow, char my_float[20]);
 int true_converter(int num, int float_pow, int pow_sign, s21_decimal *dst,
                    float src);
 
+int s21_from_int_to_decimal(int src, s21_decimal *dst) {
+  s21_zero_decimal(dst);
+  int error = 0;
+  if (src < 0) {
+    s21_set_sign(dst, src);
+    src = (-1) * src;
+  }
+  if (src > INT_MAX)
+    error = 1;
+  else
+    dst->bits[0] = src;
+  return error;
+}
+
 int s21_from_float_to_decimal(float src, s21_decimal *dst) {
   char my_float[20] = {'\0'};
   sprintf(my_float, "%e", src);

@@ -1306,6 +1306,94 @@ START_TEST(round_9) {
 }
 END_TEST
 
+START_TEST(from_decimal_to_float_0) {
+  s21_decimal val = {{123456789, 0, 0, 0}};
+  s21_set_exp(&val, 5);
+  float res = 1234.56789;
+  float tmp = 0.;
+  float *dst = &tmp;
+  s21_from_decimal_to_float(val, dst);
+  ck_assert_float_eq(*dst, res);
+}
+END_TEST
+
+START_TEST(from_decimal_to_float_1) {
+  s21_decimal val = {{123456789, 0, 0, 0}};
+  s21_set_bit(&val, 127, 1);
+  s21_set_exp(&val, 5);
+  float res = -1234.56789;
+  float tmp = 0.;
+  float *dst = &tmp;
+  s21_from_decimal_to_float(val, dst);
+  ck_assert_float_eq(*dst, res);
+}
+END_TEST
+
+START_TEST(from_float_to_decimal_0) {
+  s21_decimal val = {{0, 0, 0, 0}};
+  float res = 0.;
+  float tmp = -1234.56789;
+  s21_from_float_to_decimal(tmp, &val);
+  printf(" ");
+  s21_from_decimal_to_float(val, &res);
+  ck_assert_float_eq(res, tmp);
+}
+END_TEST
+
+START_TEST(from_float_to_decimal_1) {
+  s21_decimal val = {{0, 0, 0, 0}};
+  float res = 0.;
+  float tmp = 1234.56789;
+  s21_from_float_to_decimal(tmp, &val);
+  printf(" ");
+  s21_from_decimal_to_float(val, &res);
+  ck_assert_float_eq(res, tmp);
+}
+END_TEST
+
+START_TEST(from_decimal_to_int_0) {
+  s21_decimal val = {{123456789, 0, 0, 0}};
+  s21_set_exp(&val, 5);
+  int res = 1234;
+  int tmp = 0;
+  int *dst = &tmp;
+  s21_from_decimal_to_int(val, dst);
+  ck_assert_int_eq(*dst, res);
+}
+END_TEST
+
+START_TEST(from_decimal_to_int_1) {
+  s21_decimal val = {{123456789, 0, 0, 0}};
+  s21_set_bit(&val, 127, 1);
+  s21_set_exp(&val, 5);
+  int res = -1234;
+  int tmp = 0.;
+  int *dst = &tmp;
+  s21_from_decimal_to_int(val, dst);
+  ck_assert_int_eq(*dst, res);
+}
+END_TEST
+
+START_TEST(from_int_to_decimal_0) {
+  s21_decimal val = {{0, 0, 0, 0}};
+  int res = 0;
+  int tmp = 123456789;
+  s21_from_int_to_decimal(tmp, &val);
+  s21_from_decimal_to_int(val, &res);
+  ck_assert_int_eq(res, tmp);
+}
+END_TEST
+
+START_TEST(from_int_to_decimal_1) {
+  s21_decimal val = {{0, 0, 0, 0}};
+  int res = 0;
+  int tmp = -123456789;
+  s21_from_int_to_decimal(tmp, &val);
+  s21_from_decimal_to_int(val, &res);
+  ck_assert_int_eq(res, tmp);
+}
+END_TEST
+
 void print_test_result(SRunner *sr) {
   int nf = srunner_ntests_failed(sr);
   if (nf == 0) {
@@ -1466,6 +1554,15 @@ int main() {
   tcase_add_test(tc1_1, floor_1);
   tcase_add_test(tc1_1, floor_2);
   tcase_add_test(tc1_1, floor_3);
+
+  tcase_add_test(tc1_1, from_decimal_to_float_0);  // from_decimal_to_float
+  tcase_add_test(tc1_1, from_decimal_to_float_1);
+  tcase_add_test(tc1_1, from_float_to_decimal_0);  // from_float_to_decimal
+  tcase_add_test(tc1_1, from_float_to_decimal_1);
+  tcase_add_test(tc1_1, from_decimal_to_int_0);  // from_decimal_to_int
+  tcase_add_test(tc1_1, from_decimal_to_int_1);
+  tcase_add_test(tc1_1, from_int_to_decimal_0);  // from_int_to_decimal
+  tcase_add_test(tc1_1, from_int_to_decimal_1);
   srunner_run_all(sr, CK_ENV);
 
   // Отображение результатов тестов
